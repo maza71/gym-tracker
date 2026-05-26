@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="筋トレログ">
+<title>筋トレログ</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+body{background:#0a0a0a;color:#e8e8e8;font-family:'Courier New',Courier,monospace;min-height:100vh;min-height:100dvh}
+#app{max-width:430px;margin:0 auto}
+.hdr{background:#111;border-bottom:2px solid #FF6B35;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.hdr-t{font-size:15px;font-weight:700;letter-spacing:.06em;color:#FF6B35;text-transform:uppercase}
+.body{padding:16px;padding-bottom:56px}
+.card{background:#1a1a1a;border:1px solid #2a2a2a;border-radius:8px;padding:16px;margin-bottom:12px}
+.btn{background:#FF6B35;color:#000;border:none;border-radius:6px;padding:10px 14px;font-size:13px;font-weight:700;cursor:pointer;letter-spacing:.04em;text-transform:uppercase;min-height:44px;font-family:inherit}
+.btn-o{background:transparent;color:#FF6B35;border:1px solid #FF6B35;border-radius:6px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer;min-height:44px;font-family:inherit}
+.btn-g{background:transparent;color:#888;border:1px solid #444;border-radius:6px;padding:8px 12px;font-size:12px;cursor:pointer;min-height:36px;font-family:inherit}
+.btn:disabled,.btn-o:disabled{opacity:.4;pointer-events:none}
+input,textarea{background:#1e1e1e;border:1px solid #333;border-radius:6px;color:#e8e8e8;padding:8px 10px;font-size:15px;font-family:inherit;outline:none}
+input:focus,textarea:focus{border-color:#FF6B35}
+.lbl{font-size:11px;color:#777;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px;display:block}
+.cal-hdr{display:grid;grid-template-columns:repeat(7,1fr);margin-bottom:6px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:20px}
+.cc{background:#181818;border:1px solid #282828;border-radius:6px;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-size:13px;font-family:inherit;color:#ccc}
+.cc.trained{background:#2a1200}.cc.istoday{border:2px solid #FF6B35;font-weight:700}
+.cc.sel{background:#FF6B35;border:2px solid #FF6B35;font-weight:700;color:#000}
+.cc.sun{color:#ff7777}.cc.sat{color:#7799ff}.cc.sel.sun,.cc.sel.sat{color:#000}
+.dot{width:5px;height:5px;background:#FF6B35;border-radius:50%;margin-top:2px}
+.tag{background:#2a2a2a;color:#888;border-radius:4px;padding:2px 8px;font-size:11px;display:inline-block}
+.ex-row{border-bottom:1px solid #1e1e1e;padding:10px 0;display:flex;justify-content:space-between;align-items:flex-start}
+.del-btn{background:none;border:none;color:#ff4444;font-size:20px;cursor:pointer;padding:0 6px;line-height:1;font-family:inherit;min-width:36px;min-height:36px}
+.ex-btn{background:#181818;border:1px solid #282828;border-radius:6px;color:#d0d0d0;padding:12px 16px;text-align:left;cursor:pointer;font-size:14px;font-family:inherit;min-height:48px;width:100%;margin-bottom:6px}
+.ex-btn.sel{background:#2a1200;border:1px solid #FF6B35;color:#FF6B35}
+.ex-btn.added{background:#1a2a1a;border:1px solid #4caf50;color:#4caf50}
+.cat-btn{background:transparent;color:#FF6B35;border:1px solid #FF6B35;border-radius:6px;padding:7px 11px;font-size:12px;font-weight:700;cursor:pointer;min-height:38px;font-family:inherit;margin:0 4px 6px 0}
+.cat-btn.sel{background:#FF6B35;color:#000}
+.summary{display:flex;justify-content:space-around}
+.si-lbl{color:#666;font-size:11px;margin-bottom:4px}
+.si-val{color:#FF6B35;font-size:20px;font-weight:700}
+.recent-row{cursor:pointer;padding:10px 0;border-bottom:1px solid #232323;display:flex;justify-content:space-between;align-items:center}
+.sent-btn{background:#1a3a1a!important;color:#4caf50!important;border:1px solid #4caf50!important}
+.set-grid{display:grid;grid-template-columns:22px 1fr 1fr 1.4fr 30px;gap:5px;align-items:start;margin-bottom:8px}
+.set-num{color:#555;font-size:12px;text-align:center;padding-top:10px}
+.set-hdr{display:grid;grid-template-columns:22px 1fr 1fr 1.4fr 30px;gap:5px;margin-bottom:6px}
+.set-hdr span{font-size:10px;color:#555;letter-spacing:.06em;text-transform:uppercase;text-align:center}
+.ex-card-tap{cursor:pointer;background:#1a1a1a;border:1px solid #2a2a2a;border-radius:8px;padding:16px;margin-bottom:12px}
+.ex-card-tap:active{background:#222}
+.add-row-btn{background:#1a1a1a;border:1px dashed #333;border-radius:6px;color:#666;padding:10px;font-size:13px;font-family:inherit;cursor:pointer;width:100%;margin-top:4px;min-height:40px}
+.preset-card{background:#1a1a1a;border:1px solid #2a2a2a;border-radius:8px;padding:14px;margin-bottom:10px}
+.preset-progress{background:#2a1200;border:1px solid #FF6B35;border-radius:6px;padding:8px 12px;margin-bottom:12px;font-size:13px;color:#FF6B35;text-align:center}
+.sync-bar{background:#111;border-top:1px solid #2a2a2a;padding:8px 16px;display:flex;align-items:center;justify-content:space-between;position:fixed;bottom:0;left:0;right:0;max-width:430px;margin:0 auto;z-index:99}
+.sync-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px}
+.online{background:#4caf50}.offline{background:#ff4444}.syncing{background:#FF6B35;animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.toast{position:fixed;bottom:60px;left:50%;transform:translateX(-50%);background:#333;color:#e8e8e8;padding:10px 20px;border-radius:20px;font-size:13px;z-index:200;white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="sync-bar" id="sync-bar">
+  <div><span class="sync-dot offline" id="sync-dot"></span><span id="sync-txt" style="font-size:12px;color:#888">接続中...</span></div>
+  <button class="btn-g" style="padding:4px 12px;min-height:32px;font-size:12px" data-a="manual-sync">同期</button>
+</div>
+<script>
+const SUPABASE_URL='https://vahbgkguueatplfscpco.supabase.co';
+const SUPABASE_KEY='sb_publishable_Pa-rRYAtXAW3HLPcqw91rw_QH3fQ2VA';
+const CATS=['胸','背中','脚','肩','腕','その他'];
+const PRE={
+  胸:['ベンチプレス','インクラインベンチプレス','ダンベルフライ','ケーブルクロスオーバー','ディップス'],
+  背中:['デッドリフト','懸垂','ラットプルダウン','ベントオーバーロウ','シーテッドロウ','チンアップ'],
+  脚:['スクワット','レッグプレス','レッグカール','レッグエクステンション','ルーマニアンデッドリフト','ランジ'],
+  肩:['ショルダープレス','サイドレイズ','フロントレイズ','フェイスプル','アーノルドプレス'],
+  腕:['バーベルカール','ダンベルカール','トライセプスプレスダウン','スカルクラッシャー','ハンマーカール'],
+  その他:['プランク','クランチ','レッグレイズ'],
+};
+const DAYS=['日','月','火','水','木','金','土'];
+const ACC='#FF6B35';
+const DEF_SETS=5;
+
+function today(){const d=new Date();return`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`}
+function p2(n){return String(n).padStart(2,'0')}
+function dstr(y,m,d){return`${y}-${p2(m)}-${p2(d)}`}
+function rm1(w,r){if(!w||!r||r<=0)return null;if(r===1)return w;return Math.round(w*(1+r/30)*10)/10}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function emptyRows(n){return Array.from({length:n},()=>({wt:'',rp:'',note:'',bw:false}))}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2)}
+function lg(k){try{const v=localStorage.getItem('gym:'+k);return v?JSON.parse(v):null}catch{return null}}
+function ls(k,v){try{localStorage.setItem('gym:'+k,JSON.stringify(v))}catch{}}
+
+const st={
+  view:'cal',sel:today(),
+  calY:new Date().getFullYear(),calM:new Date().getMonth()+1,
+  workout:[],idx:{},custom:{},
+  cat:'胸',ex:'',rows:emptyRows(DEF_SETS),editEx:null,
+  cname:'',ccat:'胸',sent:false,syncing:false,online:false,
+  big3:{},
+  // presets
+  presets:[],
+  editPreset:null,
+  pEditName:'',
+  pEditExs:[],
+  pEditCat:'胸',
+};
+
+// ── Supabase ──────────────────────────────────────────────────
+async function sbFetch(path,method='GET',body=null){
+  const opts={method,headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json','Prefer':'return=representation'}};
+  if(body)opts.body=JSON.stringify(body);
+  const r=await fetch(SUPABASE_URL+'/rest/v1/'+path,opts);
+  if(!r.ok){const t=await r.text();throw new Error(t)}
+  const txt=await r.text();return txt?JSON.parse(txt):[];
+}
+async function loadFromSupabase(){
+  setSyncing(true);
+  try{
+    const rows=await sbFetch('workouts?select=date&order=date.desc');
+    const idx={};rows.forEach(r=>{idx[r.date]=true});
+    st.idx=idx;ls('idx',idx);
+    const custom={};
+    const crows=await sbFetch('custom_exercises?select=name,category');
+    crows.forEach(r=>{if(!custom[r.category])custom[r.category]=[];custom[r.category].push(r.name)});
+    st.custom=custom;ls('custom',custom);
+    setOnline(true);
+  }catch(e){setOnline(false);st.idx=lg('idx')||{};st.custom=lg('custom')||{};}
+  finally{setSyncing(false)}
+}
+async function loadBig3(){
+  const BIG3=['ベンチプレス','スクワット','デッドリフト'];
+  try{
+    const rows=await sbFetch('workouts?exercise=in.(ベンチプレス,スクワット,デッドリフト)&select=date,exercise,weight,reps,bw&reps=gt.0');
+    const rec={};
+    BIG3.forEach(e=>{rec[e]={maxW:{w:0,date:''},maxRM:{rm:0,w:0,r:0,date:''}}});
+    rows.forEach(r=>{
+      const e=r.exercise;if(!rec[e])return;
+      const w=parseFloat(r.weight)||0;const rp=parseInt(r.reps)||0;
+      if(w>rec[e].maxW.w){rec[e].maxW={w,date:r.date};}
+      const rm=rm1(w,rp);
+      if(rm&&rm>rec[e].maxRM.rm){rec[e].maxRM={rm,w,r:rp,date:r.date};}
+    });
+    st.big3=rec;
+  }catch(e){st.big3={};}
+}
+
+async function loadDateFromSupabase(date){
+  try{
+    const rows=await sbFetch(`workouts?date=eq.${date}&order=sort_order.asc`);
+    st.workout=rows.map(r=>({id:r.id,exercise:r.exercise,category:r.category,weight:parseFloat(r.weight)||0,reps:r.reps,note:r.note||'',bw:r.bw}));
+    ls('w:'+date,st.workout);setOnline(true);
+  }catch(e){setOnline(false);st.workout=lg('w:'+date)||[];}
+}
+async function saveToSupabase(date,data){
+  setSyncing(true);
+  try{
+    await sbFetch(`workouts?date=eq.${date}`,'DELETE');
+    if(data.length>0){
+      const ins=data.map((s,i)=>({date,exercise:s.exercise,category:s.category,weight:s.bw?0:s.weight,reps:s.reps,note:s.note||'',bw:s.bw,sort_order:i}));
+      await sbFetch('workouts','POST',ins);
+    }
+    const idx={...st.idx};
+    if(data.length>0)idx[date]=true;else delete idx[date];
+    st.idx=idx;ls('idx',idx);ls('w:'+date,data);setOnline(true);
+    loadBig3().then(()=>{if(st.view==='cal')render();});
+  }catch(e){
+    setOnline(false);ls('w:'+date,data);
+    const idx={...st.idx};if(data.length>0)idx[date]=true;else delete idx[date];
+    st.idx=idx;ls('idx',idx);showToast('オフライン：ローカルに保存');
+  }finally{setSyncing(false)}
+}
+async function saveCustomToSupabase(name,category){
+  try{await sbFetch('custom_exercises','POST',{name,category});setOnline(true);}catch(e){setOnline(false);}
+}
+function setSyncing(v){
+  st.syncing=v;
+  const dot=document.getElementById('sync-dot'),txt=document.getElementById('sync-txt');
+  if(!dot)return;
+  if(v){dot.className='sync-dot syncing';if(txt)txt.textContent='同期中...';}
+  else{dot.className='sync-dot '+(st.online?'online':'offline');if(txt)txt.textContent=st.online?'クラウド保存中':'オフライン（ローカル保存）';}
+}
+function setOnline(v){st.online=v;setSyncing(false);}
+function showToast(msg){
+  const t=document.createElement('div');t.className='toast';t.textContent=msg;
+  document.body.appendChild(t);setTimeout(()=>t.remove(),2500);
+}
+function saveW(data){st.workout=data;saveToSupabase(st.sel,data);}
+function allEx(c){return[...(PRE[c]||[]),...(st.custom[c]||[])]}
+
+// ── Presets (localStorage) ────────────────────────────────────
+function loadPresets(){st.presets=lg('presets')||[];}
+function savePresets(){ls('presets',st.presets);}
+
+// ── Row helpers ───────────────────────────────────────────────
+function readRows(){
+  const rows=[];
+  document.querySelectorAll('.set-grid[data-row]').forEach(row=>{
+    const i=parseInt(row.dataset.row);
+    const bw=row.dataset.bw==='1';
+    const wt=bw?'':(row.querySelector('.inp-wt')?.value.trim()||'');
+    const rp=row.querySelector('.inp-rp')?.value.trim()||'';
+    const note=row.querySelector('.inp-note')?.value.trim()||'';
+    rows[i]={wt,rp,note,bw};
+  });
+  return rows;
+}
+function rowHTML(i,r){
+  const wtCell=r.bw
+    ?`<div style="display:flex;flex-direction:column;gap:3px">
+        <div style="background:#2a1200;border:1px solid #FF6B35;border-radius:6px;min-height:40px;display:flex;align-items:center;justify-content:center;color:#FF6B35;font-weight:700;font-size:13px">自重</div>
+        <button class="bw-mini" data-a="tog-row-bw" data-i="${i}" style="background:#1e1e1e;border:1px solid #444;border-radius:4px;color:#888;font-size:10px;padding:2px 4px;cursor:pointer;font-family:inherit">数値入力</button>
+      </div>`
+    :`<div style="display:flex;flex-direction:column;gap:3px">
+        <input class="inp-wt" type="number" inputmode="decimal" placeholder="kg" value="${esc(r.wt)}" style="width:100%;min-height:40px">
+        <button class="bw-mini" data-a="tog-row-bw" data-i="${i}" style="background:#1e1e1e;border:1px solid #444;border-radius:4px;color:#888;font-size:10px;padding:2px 4px;cursor:pointer;font-family:inherit">自重</button>
+      </div>`;
+  return`<div class="set-grid" data-row="${i}" data-bw="${r.bw?'1':'0'}">
+  <span class="set-num">${i+1}</span>
+  ${wtCell}
+  <input class="inp-rp" type="number" inputmode="numeric" placeholder="回" value="${esc(r.rp)}" style="width:100%;min-height:40px">
+  <input class="inp-note" type="text" placeholder="RPE/メモ" value="${esc(r.note)}" style="width:100%;min-height:40px;font-size:13px">
+  <button class="del-btn" data-a="del-row" data-i="${i}" style="font-size:16px">×</button>
+</div>`;
+}
+
+// ── Report ────────────────────────────────────────────────────
+function buildRep(){
+  const d=new Date(st.sel+'T00:00:00');
+  const dl=`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日（${DAYS[d.getDay()]}）`;
+  const g={};
+  st.workout.forEach(s=>{if(!g[s.exercise])g[s.exercise]=[];g[s.exercise].push(s)});
+  let t=`【筋トレ報告】${dl}\n\n`;
+  Object.entries(g).forEach(([e,sets])=>{
+    t+=`■ ${e}（${sets[0].category}）\n`;
+    sets.forEach((s,i)=>{
+      const ws=s.bw?'自重':`${s.weight}kg`;
+      const r1=rm1(s.weight,s.reps);
+      const ns=s.note?` [${s.note}]`:'';
+      t+=`  ${i+1}. ${ws} × ${s.reps}reps${ns}${r1&&!s.bw?` 推定1RM:${r1}kg`:''}\n`;
+    });
+  });
+  const vol=st.workout.filter(s=>!s.bw).reduce((sum,s)=>sum+s.weight*s.reps,0);
+  t+=`\n総負荷量: ${vol.toLocaleString()}kg  総セット数: ${st.workout.length}`;
+  return t;
+}
+
+// ── Views ─────────────────────────────────────────────────────
+function vCal(){
+  const{calY:y,calM:m}=st;
+  const first=new Date(y,m-1,1).getDay(),days=new Date(y,m,0).getDate(),td=today();
+  const dh=DAYS.map((d,i)=>`<div style="text-align:center;font-size:11px;color:${i===0?'#ff6666':i===6?'#6688ff':'#555'};padding:4px 0">${d}</div>`).join('');
+  let cells='';
+  for(let i=0;i<first;i++)cells+='<div></div>';
+  for(let d=1;d<=days;d++){
+    const ds2=dstr(y,m,d),trained=st.idx[ds2],isSel=ds2===st.sel,isToday=ds2===td&&!isSel;
+    const dow=new Date(y,m-1,d).getDay();
+    let cls='cc';
+    if(isSel)cls+=' sel';else if(trained)cls+=' trained';
+    if(isToday)cls+=' istoday';
+    if(dow===0&&!isSel)cls+=' sun';if(dow===6&&!isSel)cls+=' sat';
+    cells+=`<button class="${cls}" data-a="goto" data-d="${ds2}">${d}${trained&&!isSel?'<div class="dot"></div>':''}</button>`;
+  }
+  const BIG3=['ベンチプレス','スクワット','デッドリフト'];
+  const big3html=BIG3.map(ex=>{
+    const rec=st.big3[ex];
+    const hasData=rec&&(rec.maxW.w>0||rec.maxRM.rm>0);
+    const fmtDate=ds2=>{if(!ds2)return'';const d=new Date(ds2+'T00:00:00');return`${d.getMonth()+1}/${d.getDate()}`;};
+    const wRow=rec&&rec.maxW.w>0
+      ?`<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0">
+          <span style="color:#888;font-size:11px">最高重量</span>
+          <div style="text-align:right">
+            <span style="color:#FF6B35;font-weight:700;font-size:16px">${rec.maxW.w}kg</span>
+            <span style="color:#555;font-size:11px;margin-left:6px">${fmtDate(rec.maxW.date)}</span>
+          </div>
+        </div>`
+      :`<div style="color:#444;font-size:12px;padding:4px 0">記録なし</div>`;
+    const rmRow=rec&&rec.maxRM.rm>0
+      ?`<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0">
+          <span style="color:#888;font-size:11px">最高推定1RM</span>
+          <div style="text-align:right">
+            <span style="color:#e8e8e8;font-weight:700;font-size:15px">${rec.maxRM.rm}kg</span>
+            <span style="color:#555;font-size:11px;margin-left:6px">${rec.maxRM.w}kg×${rec.maxRM.r}reps / ${fmtDate(rec.maxRM.date)}</span>
+          </div>
+        </div>`:'';
+    return`<div style="margin-bottom:14px">
+      <div style="font-weight:700;font-size:14px;color:#e8e8e8;margin-bottom:6px;border-bottom:1px solid #2a2a2a;padding-bottom:4px">${ex}</div>
+      ${wRow}${rmRow}
+    </div>`;
+  }).join('');
+  return`<div class="hdr">
+  <button class="btn-o" style="padding:6px 12px;min-height:36px" data-a="cal-prev">◀</button>
+  <span class="hdr-t">${y}年 ${m}月</span>
+  <button class="btn-o" style="padding:6px 12px;min-height:36px" data-a="cal-next">▶</button>
+</div>
+<div class="body">
+  <div class="cal-hdr">${dh}</div>
+  <div class="cal-grid">${cells}</div>
+  <div class="card">
+    <div class="lbl">ビッグ３ 自己ベスト</div>
+    ${big3html}
+  </div>
+</div>`;
+}
+
+function vWo(){
+  const d=new Date(st.sel+'T00:00:00');
+  const dl=`${d.getMonth()+1}/${d.getDate()}（${DAYS[d.getDay()]}）`;
+  const hdr=`<div class="hdr">
+  <button class="btn-o" style="padding:6px 10px;min-height:36px" data-a="to-cal">◀</button>
+  <span class="hdr-t">${dl}</span>
+  <div style="display:flex;gap:6px">
+    <button class="btn-o" style="padding:6px 10px;font-size:12px;min-height:36px" data-a="to-presets">📋</button>
+    <button class="btn" style="padding:8px 12px;font-size:12px;min-height:36px" data-a="to-addex">＋</button>
+  </div>
+</div>`;
+  if(!st.workout.length)return hdr+`<div class="body">
+  <div class="card" style="text-align:center;padding:32px">
+    <div style="color:#444;font-size:14px">記録なし</div>
+    <div style="color:#333;font-size:12px;margin-top:8px">「＋」で追加 ／ 「📋」でプリセット適用</div>
+  </div>
+</div>`;
+  const g={};
+  st.workout.forEach((s,i)=>{if(!g[s.exercise])g[s.exercise]=[];g[s.exercise].push({...s,i})});
+  const cards=Object.entries(g).map(([exn,sets])=>{
+    const isPlaceholder=sets.every(s=>s.reps===0);
+    const rows=isPlaceholder
+      ?`<div style="color:#555;font-size:12px;padding:6px 0;font-style:italic">未入力 — タップして記録</div>`
+      :sets.map((s,j)=>{
+      const r1=rm1(s.weight,s.reps);
+      const noteS=s.note?`<span style="color:#666;font-size:11px;margin-left:8px">${esc(s.note)}</span>`:'';
+      return`<div class="ex-row"><div>
+        <span style="color:#555;font-size:12px;margin-right:8px">${j+1}.</span>
+        <span style="color:${ACC};font-weight:700">${s.bw?'自重':s.weight+'kg'}</span>
+        <span style="color:#555;margin:0 6px">×</span>
+        <span>${s.reps}reps</span>${noteS}
+        ${r1&&!s.bw?`<div style="color:#555;font-size:11px;margin-top:2px">推定1RM: ${r1}kg</div>`:''}
+      </div><button class="del-btn" data-a="del" data-i="${s.i}">×</button></div>`;
+    }).join('');
+    const cardStyle=isPlaceholder?'background:#141414;border-color:#222;':'';
+    return`<div class="ex-card-tap" style="${cardStyle}" data-a="edit-ex" data-ex="${esc(exn)}" data-cat="${esc(sets[0].category)}">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+    <span style="font-weight:700;font-size:15px;color:${isPlaceholder?'#666':'#e8e8e8'}">${esc(exn)}</span>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span class="tag">${esc(sets[0].category)}</span>
+      <span style="color:${isPlaceholder?'#555':'#FF6B35'};font-size:12px">${isPlaceholder?'未入力▶':'編集▶'}</span>
+    </div>
+  </div>${rows}</div>`;
+  }).join('');
+  const realSets=st.workout.filter(s=>s.reps>0);
+  const vol=realSets.filter(s=>!s.bw).reduce((sum,s)=>sum+s.weight*s.reps,0);
+  return hdr+`<div class="body">${cards}
+  <div class="card"><div class="summary">
+    <div><div class="si-lbl">セット</div><div class="si-val">${realSets.length}</div></div>
+    <div><div class="si-lbl">種目</div><div class="si-val">${Object.keys(g).length}</div></div>
+    <div><div class="si-lbl">負荷量</div><div class="si-val">${vol.toLocaleString()}kg</div></div>
+  </div></div>
+  <button class="btn${st.sent?' sent-btn':''}" style="width:100%;margin-top:4px" data-a="copy">${st.sent?'✓ コピー済み':'📋 報告文をコピー'}</button>
+</div>`;
+}
+
+
+function vAddEx(){
+  const d=new Date(st.sel+'T00:00:00');
+  const cats=CATS.map(c=>`<button class="cat-btn${st.cat===c?' sel':''}" data-a="set-cat" data-v="${c}">${c}</button>`).join('');
+  const exs=allEx(st.cat).map(e=>`<button class="ex-btn${st.ex===e?' sel':''}" data-a="set-ex" data-v="${esc(e)}">${esc(e)}</button>`).join('');
+  const formSection=st.ex?`
+  <div class="card" style="margin-top:4px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <span style="font-weight:700;font-size:15px">${esc(st.ex)}</span>
+      <span style="color:#555;font-size:11px">重量欄で自重切替可</span>
+    </div>
+    <div class="set-hdr"><span></span><span>重量</span><span>回数</span><span>RPE/メモ</span><span></span></div>
+    <div id="rows-container">${st.rows.map((r,i)=>rowHTML(i,r)).join('')}</div>
+    <button class="add-row-btn" data-a="add-row">＋ セット追加</button>
+    <button class="btn" style="width:100%;margin-top:12px" data-a="save-sets">保存する</button>
+  </div>`:'';
+  const title=st.editEx?'編集':'種目追加';
+  return`<div class="hdr">
+  <button class="btn-o" style="padding:6px 10px;min-height:36px" data-a="to-wo">◀</button>
+  <span class="hdr-t" style="font-size:13px">${d.getMonth()+1}/${d.getDate()} ${title}</span>
+  <button class="btn-o" style="padding:6px 8px;font-size:12px;min-height:36px" data-a="to-addcus">カスタム</button>
+</div>
+<div class="body">
+  <div style="margin-bottom:12px">${cats}</div>
+  <div class="lbl">種目を選択</div>
+  <div style="margin-bottom:4px">${exs}</div>
+  ${formSection}
+</div>`;
+}
+
+function vAddCus(){
+  const cats=CATS.map(c=>`<button class="cat-btn${st.ccat===c?' sel':''}" data-a="set-ccat" data-v="${c}">${c}</button>`).join('');
+  const existing=CATS.flatMap(c=>(st.custom[c]||[]).map(e=>`<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #1e1e1e"><span style="font-size:14px">${esc(e)}</span><span class="tag">${c}</span></div>`)).join('');
+  return`<div class="hdr">
+  <button class="btn-o" style="padding:6px 10px;min-height:36px" data-a="to-addex">◀</button>
+  <span class="hdr-t">カスタム種目</span>
+  <div style="width:60px"></div>
+</div>
+<div class="body">
+  <div class="card">
+    <div style="margin-bottom:16px"><div class="lbl">部位</div>${cats}</div>
+    <div style="margin-bottom:16px"><label class="lbl">種目名</label><input id="icn" type="text" value="${esc(st.cname)}" placeholder="例: ペックデック" style="width:100%;min-height:44px"></div>
+    <button class="btn" style="width:100%" data-a="add-cus" ${st.cname.trim()?'':'disabled'}>登録する</button>
+  </div>
+  ${existing?`<div class="card"><div class="lbl">登録済みカスタム種目</div>${existing}</div>`:''}
+</div>`;
+}
+
+// ── Preset views ───────────────────────────────────────────────
+function vPresets(){
+  const list=st.presets.length===0
+    ?'<div style="color:#444;font-size:13px;text-align:center;padding:24px">プリセットなし</div>'
+    :st.presets.map(p=>`
+  <div class="preset-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <span style="font-weight:700;font-size:15px">${esc(p.name)}</span>
+      <div style="display:flex;gap:6px">
+        <button class="btn-g" style="padding:4px 10px;min-height:32px;font-size:12px" data-a="edit-preset" data-id="${p.id}">編集</button>
+        <button class="btn" style="padding:4px 12px;min-height:32px;font-size:12px" data-a="apply-preset" data-id="${p.id}">適用</button>
+      </div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:4px">
+      ${p.exercises.map(e=>`<span class="tag" style="font-size:11px">${esc(e.exercise)}</span>`).join('')}
+    </div>
+  </div>`).join('');
+  return`<div class="hdr">
+  <button class="btn-o" style="padding:6px 10px;min-height:36px" data-a="to-wo">◀</button>
+  <span class="hdr-t">プリセット</span>
+  <button class="btn" style="padding:8px 12px;font-size:12px;min-height:36px" data-a="new-preset">＋ 新規</button>
+</div>
+<div class="body">
+  <div class="card" style="background:#1a1200;border-color:#3a2a00;margin-bottom:16px">
+    <div style="font-size:12px;color:#aaa">「適用」を押すと種目を順番に入力できます</div>
+  </div>
+  ${list}
+</div>`;
+}
+
+function vPresetEdit(){
+  const isNew=!st.editPreset;
+  const cats=CATS.map(c=>`<button class="cat-btn${st.pEditCat===c?' sel':''}" data-a="pe-cat" data-v="${c}">${c}</button>`).join('');
+  const addedSet=new Set(st.pEditExs.map(e=>e.exercise));
+  const exs=allEx(st.pEditCat).map(e=>`<button class="ex-btn${addedSet.has(e)?' added':''}" data-a="pe-toggle-ex" data-ex="${esc(e)}" data-cat="${st.pEditCat}">${esc(e)}${addedSet.has(e)?' ✓':''}</button>`).join('');
+  const exList=st.pEditExs.length===0
+    ?'<div style="color:#444;font-size:12px">種目を選択してください</div>'
+    :st.pEditExs.map((e,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #1e1e1e">
+      <div><span style="color:#555;font-size:12px;margin-right:8px">${i+1}.</span><span>${esc(e.exercise)}</span><span class="tag" style="margin-left:8px">${e.category}</span></div>
+      <button class="del-btn" data-a="pe-del-ex" data-i="${i}">×</button>
+    </div>`).join('');
+  return`<div class="hdr">
+  <button class="btn-o" style="padding:6px 10px;min-height:36px" data-a="to-presets">◀</button>
+  <span class="hdr-t">${isNew?'新規プリセット':'プリセット編集'}</span>
+  <button class="btn" style="padding:8px 12px;font-size:12px;min-height:36px" data-a="save-preset" ${st.pEditName.trim()&&st.pEditExs.length?'':'disabled'}>保存</button>
+</div>
+<div class="body">
+  <div class="card">
+    <label class="lbl">プリセット名</label>
+    <input id="pname" type="text" value="${esc(st.pEditName)}" placeholder="例: Day A" style="width:100%;min-height:44px;margin-bottom:12px">
+    ${!isNew?`<button class="btn-g" style="width:100%;margin-top:4px" data-a="del-preset" data-id="${st.editPreset.id}">このプリセットを削除</button>`:''}
+  </div>
+  <div class="card">
+    <div class="lbl">登録済み種目（${st.pEditExs.length}種目）</div>
+    ${exList}
+  </div>
+  <div class="lbl">種目を追加</div>
+  <div style="margin-bottom:10px">${cats}</div>
+  <div>${exs}</div>
+</div>`;
+}
+
+// ── Render ────────────────────────────────────────────────────
+function render(){
+  const views={cal:vCal,wo:vWo,addEx:vAddEx,addCus:vAddCus,presets:vPresets,presetEdit:vPresetEdit};
+  document.getElementById('app').innerHTML=(views[st.view]||vCal)();
+  // bind text inputs that don't need full re-render
+  const icn=document.getElementById('icn');
+  if(icn)icn.addEventListener('input',e=>{st.cname=e.target.value;const b=document.querySelector('[data-a="add-cus"]');if(b)b.disabled=!st.cname.trim()});
+  const pn=document.getElementById('pname');
+  if(pn)pn.addEventListener('input',e=>{st.pEditName=e.target.value;const b=document.querySelector('[data-a="save-preset"]');if(b)b.disabled=!(st.pEditName.trim()&&st.pEditExs.length)});
+}
+
+// ── Preset apply ──────────────────────────────────────────────
+function applyPreset(preset){
+  // keep existing real sets, add placeholders for new exercises (reps=0 = placeholder)
+  const realSets=st.workout.filter(s=>s.reps>0);
+  const hasEx=new Set(realSets.map(s=>s.exercise));
+  const newPH=preset.exercises
+    .filter(e=>!hasEx.has(e.exercise))
+    .map(e=>({exercise:e.exercise,category:e.category,weight:0,reps:0,note:'',bw:false}));
+  saveW([...realSets,...newPH]);
+  st.view='wo';render();
+  showToast(preset.name+'を適用しました');
+}
+
+// ── Events ────────────────────────────────────────────────────
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-a]');if(!el)return;
+  const a=el.dataset.a,v=el.dataset.v;
+  const go=(view)=>{st.view=view;render()};
+
+  // Calendar
+  if(a==='cal-prev'){const d=new Date(st.calY,st.calM-2,1);st.calY=d.getFullYear();st.calM=d.getMonth()+1;render()}
+  else if(a==='cal-next'){const d=new Date(st.calY,st.calM,1);st.calY=d.getFullYear();st.calM=d.getMonth()+1;render()}
+  else if(a==='goto'){st.sel=el.dataset.d;loadDateFromSupabase(st.sel).then(()=>go('wo'))}
+  // Nav
+  else if(a==='to-cal')go('cal');
+  else if(a==='to-wo'){go('wo')}
+  else if(a==='to-addex'){st.ex='';st.rows=emptyRows(DEF_SETS);st.editEx=null;go('addEx')}
+  else if(a==='to-addcus')go('addCus');
+  else if(a==='to-presets')go('presets');
+  // Exercise edit
+  else if(a==='edit-ex'){
+    st.cat=el.dataset.cat;st.ex=el.dataset.ex;st.editEx=el.dataset.ex;
+    const existing=st.workout.filter(s=>s.exercise===st.ex);
+    const isPlaceholder=existing.every(s=>s.reps===0);
+    st.rows=(!isPlaceholder&&existing.length>0)
+      ?existing.map(s=>({wt:s.bw?'':String(s.weight),rp:String(s.reps),note:s.note||'',bw:s.bw}))
+      :emptyRows(DEF_SETS);
+    go('addEx');
+  }
+  else if(a==='set-cat'){st.rows=readRows();st.cat=v;st.ex='';render()}
+  else if(a==='set-ex'){st.rows=readRows();st.ex=v;render()}
+  else if(a==='tog-row-bw'){
+    st.rows=readRows();const ri=parseInt(el.dataset.i);
+    st.rows[ri].bw=!st.rows[ri].bw;if(st.rows[ri].bw)st.rows[ri].wt='';render();
+  }
+  else if(a==='add-row'){
+    st.rows=readRows();st.rows.push({wt:'',rp:'',note:'',bw:false});render();
+    setTimeout(()=>document.querySelector('#rows-container')?.lastElementChild?.scrollIntoView({behavior:'smooth'}),50);
+  }
+  else if(a==='del-row'){
+    st.rows=readRows();const i=parseInt(el.dataset.i);
+    if(st.rows.length>1){st.rows.splice(i,1);render();}
+  }
+  else if(a==='save-sets'){
+    const rows=readRows();
+    const valid=rows.filter(r=>r.rp&&(r.bw||r.wt));
+    if(!valid.length){
+      // no sets filled → just go back (placeholder remains if it existed)
+      st.editEx=null;st.rows=emptyRows(DEF_SETS);go('wo');return;
+    }
+    const newSets=valid.map(r=>({exercise:st.ex,category:st.cat,weight:r.bw?0:parseFloat(r.wt)||0,reps:parseInt(r.rp)||0,note:r.note||'',bw:r.bw}));
+    const base=st.editEx?st.workout.filter(s=>s.exercise!==st.editEx):st.workout;
+    saveW([...base,...newSets]);
+    st.editEx=null;st.rows=emptyRows(DEF_SETS);go('wo');
+  }
+  else if(a==='del'){saveW(st.workout.filter((_,i)=>i!==parseInt(el.dataset.i)));render()}
+  // Custom exercise
+  else if(a==='set-ccat'){st.ccat=v;render()}
+  else if(a==='add-cus'){
+    const n=(document.getElementById('icn')?.value||st.cname).trim();if(!n)return;
+    if(!st.custom[st.ccat])st.custom[st.ccat]=[];
+    if(!st.custom[st.ccat].includes(n)){st.custom[st.ccat].push(n);saveCustomToSupabase(n,st.ccat);}
+    ls('custom',st.custom);st.cname='';go('addEx');
+  }
+  // Presets
+  else if(a==='new-preset'){
+    st.editPreset=null;st.pEditName='';st.pEditExs=[];st.pEditCat='胸';go('presetEdit');
+  }
+  else if(a==='edit-preset'){
+    const p=st.presets.find(x=>x.id===el.dataset.id);if(!p)return;
+    st.editPreset=p;st.pEditName=p.name;st.pEditExs=[...p.exercises];st.pEditCat='胸';go('presetEdit');
+  }
+  else if(a==='apply-preset'){
+    const p=st.presets.find(x=>x.id===el.dataset.id);if(!p||!p.exercises.length)return;
+    applyPreset(p);
+  }
+  else if(a==='save-preset'){
+    const n=(document.getElementById('pname')?.value||st.pEditName).trim();if(!n||!st.pEditExs.length)return;
+    if(st.editPreset){
+      st.editPreset.name=n;st.editPreset.exercises=[...st.pEditExs];
+    }else{
+      st.presets.push({id:uid(),name:n,exercises:[...st.pEditExs]});
+    }
+    savePresets();go('presets');showToast('プリセットを保存しました');
+  }
+  else if(a==='del-preset'){
+    st.presets=st.presets.filter(p=>p.id!==el.dataset.id);
+    savePresets();go('presets');
+  }
+  else if(a==='pe-cat'){st.pEditName=document.getElementById('pname')?.value||st.pEditName;st.pEditCat=v;render()}
+  else if(a==='pe-toggle-ex'){
+    st.pEditName=document.getElementById('pname')?.value||st.pEditName;
+    const ex=el.dataset.ex,cat=el.dataset.cat;
+    const idx=st.pEditExs.findIndex(e=>e.exercise===ex);
+    if(idx>=0)st.pEditExs.splice(idx,1);else st.pEditExs.push({exercise:ex,category:cat});
+    render();const b=document.querySelector('[data-a="save-preset"]');if(b)b.disabled=!(st.pEditName.trim()&&st.pEditExs.length);
+  }
+  else if(a==='pe-del-ex'){
+    st.pEditExs.splice(parseInt(el.dataset.i),1);render();
+  }
+  // Sync & copy
+  else if(a==='manual-sync'){
+    loadFromSupabase().then(()=>{if(st.view==='wo')loadDateFromSupabase(st.sel).then(()=>render());else render();showToast('同期しました');});
+  }
+  else if(a==='copy'){
+    const txt=buildRep();
+    const doCopy=()=>{const ta=document.createElement('textarea');ta.value=txt;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta)};
+    (navigator.clipboard?navigator.clipboard.writeText(txt).catch(doCopy):Promise.resolve(doCopy())).then(()=>{st.sent=true;render();setTimeout(()=>{st.sent=false;render()},2500);});
+  }
+});
+
+async function init(){
+  st.idx=lg('idx')||{};st.custom=lg('custom')||{};st.workout=[];
+  loadPresets();render();
+  await loadFromSupabase();
+  await loadBig3();
+  render();
+}
+init();
+</script>
+</body>
+</html>
